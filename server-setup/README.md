@@ -26,7 +26,7 @@ Clone only the `server-setup` directory from the repository using Git sparse che
 ```bash
 mkdir hospitia-server-setup && cd hospitia-server-setup
 
-git clone --depth 1 --filter=blob:none --sparse git@github.com:smit9924/angular-fastapi-template-master.git .
+git clone --depth 1 --filter=blob:none --sparse git@github.com:smit9924/hospitia-master.git .
 
 git sparse-checkout set server-setup
 ```
