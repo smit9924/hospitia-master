@@ -13,5 +13,24 @@
     "python.analysis.typeCheckingMode": "standard",
     "python.terminal.activateEnvironment": false,
 
-    "git.autoRepositoryDetection": true
+    "git.autoRepositoryDetection": true,
+
+    // The root .gitignore ignores /frontend and /backend (nested repos), so
+    // honoring ignore files hides them from Quick Open (Ctrl+P) and search.
+    // Exclude generated/heavy folders explicitly instead.
+    "search.useIgnoreFiles": false,
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/.venv": true,
+        "**/.angular": true,
+        "**/dist": true,
+        "**/__pycache__": true,
+        "**/.pytest_cache": true,
+        "**/.ruff_cache": true,
+        "**/.mypy_cache": true,
+        ".devcontainer/postgres/data": true,
+        ".devcontainer/mailpit/data": true,
+        ".devcontainer/nginx/logs": true,
+        "server-setup/*/data": true
+    }
 }
