@@ -164,6 +164,7 @@ src/
 - Protect routes with guards; do not scatter ad-hoc auth checks in components when a guard fits.
 - Use `environments/` for environment-dependent values; do not hardcode API bases in components.
 - Never show a server error's `message` to the user (snackbar, banner, dialog or template). Server messages aren't translated, so showing them breaks localization. Map the response's `errorCode`, plus any structured data the server sends, to `$localize` text, filling it with values the frontend already has (e.g. room number, booking reference). Keep a localized fallback for unknown codes. Backend messages are for logs and developers.
+- When an endpoint can fail for several reasons the user needs to tell apart, the backend gives each reason its own error code (its own exception, handler, docs and registry entry), so the frontend never needs the server message to explain the failure.
 
 ---
 
