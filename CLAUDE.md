@@ -54,6 +54,8 @@ hospitia-master/
 
 <!-- Add project-specific naming, PR prefs, domain workflows, etc. below -->
 
+- **Branch names:** name each new branch after the changes it contains, as `<type>/<short-kebab-case-summary>`, the same in every repository the change touches. Use `feature/` for new features, `fix/` for bug fixes, `refactor/` for restructuring without behavior change, `chore/` for tooling, config and CI, and `docs/` for documentation only (for example `feature/room-booking`, `fix/login-error-banner-width`, `docs/localized-error-messages`). Keep the summary to 2–6 words describing the outcome, not a ticket number or session ID. Never rename a branch that already exists, even if its name doesn't follow this rule; renaming breaks open PRs and other people's checkouts.
+
 # Backend — Auth Service
 
 Applies to: `backend/services/auth/**/*`
