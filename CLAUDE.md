@@ -177,6 +177,10 @@ When writing HTML/SCSS, follow this order:
 5. **No hardcoded colors** — Define colors in `src/styles/colors.scss`. Prefer **Angular Material color palette / theme tokens** over raw hex/rgb values.
 6. **Themes** — The app supports **light and dark** themes; styles must work in both (use theme tokens / CSS variables, not light-only assumptions).
 7. **Responsive** — Layouts and UI must work across viewports (mobile, tablet, desktop).
+8. **Utility classes over repeated SCSS** — Do not repeat in component SCSS a declaration that a `_utils.scss` class already provides (e.g. `display: flex`, `flex-direction: column`, `align-items: center`, `gap: 16px`, `border-radius: 16px`, `width: 100%`, `margin: 0`, `position: relative`, `overflow: hidden`); add the class (`d-flex flex-column align-center gap-16 rounded-16 w-100 m-0 …`) to the element in the template instead. Styles for the component's own root element go in a `:host { … }` block in the component's SCSS file, not on the parent's `<app-foo>` tag. Keep a declaration in component SCSS only when it has no exact utility, sits in a media query or state (`:hover`, `:empty`, …), is overridden by one, or targets a pseudo-element.
+9. **Only existing utility classes; spacing scale** — Use only classes defined in `src/styles/_utils.scss` (or other global stylesheets); never invent ones like `gap-12`. Gaps use multiples of 8 (`gap-8`, `gap-16`, `gap-24`, `gap-32`, `gap-40`, `gap-48`; `gap-4` only for tight icon/text pairs). Border radii use multiples of 4 (or 2), preferring the `rounded-*` classes (`rounded-4/8/12/16/24/full`).
+10. **No styling in TypeScript** — Do not put styles or utility classes in a component's `.ts` (no `host: { class: … }` / `host: { style: … }`, no inline `styles`). Styles belong in the template (utility classes) or the component's SCSS file; `:host` styles are written in the SCSS file.
+11. **Keep component SCSS files** — Never delete a component's `.scss` file or its `styleUrl`, even when all its styles move to utility classes; leave the file empty.
 
 ---
 
@@ -193,6 +197,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## Angular Best Practices
 
 - Always use standalone components over NgModules
+- Create new components, services, guards, directives, pipes, interceptors etc. with the Angular CLI first (`npx ng generate <schematic> <path/name>`, run from `frontend/clients/main`), then edit the generated files. Do not hand-write the initial files.
 - Must NOT set `standalone: true` inside Angular decorators. It's the default in Angular v20+.
 - Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly. `OnPush` is the default in Angular v22+.
 - Use signals for state management
