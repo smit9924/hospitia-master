@@ -285,3 +285,4 @@ uv run pytest                                                 # tests use in-mem
 | `http://main-client.localhost` | frontend `:8001` |
 | `http://auth.localhost` / `booking.localhost` / `dashboard.localhost` / `payment.localhost` | services `:8000` / `:8004` / `:8005` / `:8006` |
 | `http://mailpit.localhost` | Mailpit UI `:8025` |
+| `http://files.localhost` | local file storage folder `/srv/hospitia-files`, read-only (`FILE_STORAGE_TYPE=local`); created by the bootstrap |

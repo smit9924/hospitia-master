@@ -88,6 +88,12 @@ DEVCONTAINER_DIR="$ROOT/.devcontainer"
 # get mapped to 127.0.0.1 in /etc/hosts.
 NGINX_CONF_DIR="$DEVCONTAINER_DIR/nginx/conf.d"
 
+# Local file storage folder (FILE_STORAGE_LOCAL_ROOT_DIR in the backend
+# .sample.cloud-dev.env files). Backend services on the VM write here, and
+# the nginx container serves it read-only at files.localhost. Keep in sync
+# with the mount in docker-compose.cloud.yml.
+FILE_STORAGE_DIR="/srv/hospitia-files"
+
 # Marker appended to the /etc/hosts lines this script adds, so they are
 # easy to identify (and remove by hand if ever needed)
 HOSTS_MARKER="# hospitia-cloud-dev"
@@ -525,6 +531,35 @@ migrateDatabases() {
 }
 
 
+createFileStorageDirectory() {
+    # -------------------------------------------------------------
+    # createFileStorageDirectory
+    # Description: Creates FILE_STORAGE_DIR for the local file storage
+    #              backend (booking.storage) before "compose up", since
+    #              nginx mounts it. Docker would otherwise create a
+    #              missing bind-mount source as root-owned, and the
+    #              backend services could not write to it.
+    #              The folder is world-readable so nginx (another user,
+    #              inside its container) can serve the files.
+    # Arguments: None
+    # Output: None. Exits with an error if the folder cannot be created
+    #         or is not writable by the current user.
+    # -------------------------------------------------------------
+    if [[ ! -d "$FILE_STORAGE_DIR" ]]; then
+        if ! mkdir -p "$FILE_STORAGE_DIR" 2>/dev/null; then
+            command -v sudo >/dev/null 2>&1 \
+                && sudo mkdir -p "$FILE_STORAGE_DIR" \
+                && sudo chown "$(id -u):$(id -g)" "$FILE_STORAGE_DIR" \
+                || fail "Cannot create the file storage folder $FILE_STORAGE_DIR."
+        fi
+        log "Created file storage folder $FILE_STORAGE_DIR"
+    fi
+
+    chmod 755 "$FILE_STORAGE_DIR" 2>/dev/null || true
+    [[ -w "$FILE_STORAGE_DIR" ]] || fail "The file storage folder $FILE_STORAGE_DIR is not writable by $(id -un)."
+}
+
+
 addLocalHostnames() {
     # -------------------------------------------------------------
     # addLocalHostnames
@@ -641,6 +676,9 @@ cd "$DEVCONTAINER_DIR"
 # remove).
 checkPortsAvailable
 
+# nginx mounts the local file storage folder, so it must exist first.
+createFileStorageDirectory
+
 log "Starting postgres, pgadmin, rabbitmq, mailpit and nginx"
 "${COMPOSE[@]}" up -d "${!SERVICE_PORTS[@]}"
 
@@ -681,4 +719,5 @@ Routed by nginx (port 80). A route returns 502 until its dev server is running:
   Dashboard API  http://dashboard.localhost     -> localhost:8005
   Payment API    http://payment.localhost       -> localhost:8006
   Mailpit UI     http://mailpit.localhost       -> localhost:8025
+  Stored files   http://files.localhost         -> /srv/hospitia-files (read-only)
 EOF
