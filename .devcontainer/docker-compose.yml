@@ -9,6 +9,9 @@ services:
             - ..:/workspace
             - ~/.ssh:/root/.ssh
             - ./nginx:/etc/nginx
+            # Local file storage (FILE_STORAGE_LOCAL_ROOT_DIR), written by the
+            # backend services and served by nginx at http://files.localhost
+            - ./file-storage/data:/srv/hospitia-files
         env_file:
             - path: ./.env
               required: true

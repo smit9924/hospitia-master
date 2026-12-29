@@ -59,3 +59,7 @@ services:
         # The image's own nginx.conf already includes /etc/nginx/conf.d/*.conf.
         volumes:
             - ./nginx/conf.d:/etc/nginx/conf.d:ro
+            # Local file storage (FILE_STORAGE_LOCAL_ROOT_DIR) written by the
+            # backend services running on the VM, served at files.localhost.
+            # scripts/cloud_bootstrap.sh creates it before "compose up".
+            - /srv/hospitia-files:/srv/hospitia-files:ro
