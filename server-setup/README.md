@@ -90,6 +90,15 @@ cat ./nginx/ssl/notification/ca_bundle.crt >> ./nginx/ssl/notification/certifica
 
 After running these commands, each `certificate.crt` file will contain both the server certificate and the complete certificate chain, allowing it to be referenced directly in the corresponding Nginx server configuration.
 
+### Organization websites (`*.hospitia.in`)
+
+Each organization's public website is served on its own subdomain, for example `sunrise.hospitia.in`. `nginx/conf.d/main-client.conf` already routes `hospitia.in` and `*.hospitia.in` to the frontend, which opens the public site when the host is a subdomain. `www.hospitia.in` is redirected before it reaches the app, and `www` is a reserved name. Two things must be in place before organizations can use their websites:
+
+- **DNS:** a wildcard record `*.hospitia.in` pointing to this server, next to the record for `hospitia.in`.
+- **Certificate:** the certificate in `./nginx/ssl/main-client` must cover both `hospitia.in` and `*.hospitia.in` (a wildcard certificate, or a SAN certificate that includes both). Without it, browsers show a certificate warning on every organization website.
+
+The booking service's `ALLOWED_ORIGIN_REGEX`, `ORGANIZATION_SITE_URL_TEMPLATE` and `PUBLIC_API_BASE_URL` settings must match this domain (see `backend/services/booking/README.md`).
+
 ## Create Docker Network
 
 All application containers (frontend, backend services, Nginx, etc.) must be connected to a common Docker network so they can communicate with each other using their container names.
