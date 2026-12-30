@@ -585,8 +585,10 @@ addLocalHostnames() {
     local hostname
     # 1. sed prints what follows "server_name" up to ";" on each line
     # 2. tr puts each name on its own line
-    # 3. grep keeps only *.localhost names (not e.g. *.localhost.com,
-    #    which could shadow a real domain)
+    # 3. grep keeps only plain *.localhost names (not e.g. *.localhost.com,
+    #    which could shadow a real domain, nor wildcards such as
+    #    *.main-client.localhost, which /etc/hosts can't hold; browsers and
+    #    curl resolve every *.localhost name to loopback anyway)
     # 4. sort -u removes duplicates
     while read -r hostname; do
         # Match the name as a whole word to avoid partial matches
@@ -598,7 +600,7 @@ addLocalHostnames() {
     done < <(
         sed -nE 's/^[[:space:]]*server_name[[:space:]]+([^;]*);.*/\1/p' "$NGINX_CONF_DIR"/*.conf \
             | tr -s '[:space:]' '\n' \
-            | grep -E '\.localhost$' \
+            | grep -E '^[A-Za-z0-9.-]+\.localhost$' \
             | sort -u
     )
 }
